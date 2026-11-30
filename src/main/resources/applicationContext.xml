@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- 1. DAO Bean -->
+    <bean id="mahasiswaDAO" class="dao.MahasiswaDAO" />
+
+    <!-- 2. Target Service Asli (Disuntik mahasiswaDAO) -->
+    <bean id="mahasiswaServiceTarget" class="service.MahasiswaService">
+        <property name="mahasiswaDAO" ref="mahasiswaDAO" />
+    </bean>
+
+    <!-- 3. Aspect Pemantau Log -->
+    <bean id="loggingAspect" class="aspect.LoggingAspect" />
+
+    <!-- 4. Spring AOP ProxyFactoryBean -->
+    <!-- ID tetap "mahasiswaService" agar Controller tidak perlu diubah sama sekali -->
+    <bean id="mahasiswaService" class="org.springframework.aop.framework.ProxyFactoryBean">
+        <property name="target" ref="mahasiswaServiceTarget" />
+        <property name="interceptorNames">
+            <list>
+                <value>loggingAspect</value>
+            </list>
+        </property>
+    </bean>
+
+</beans>
